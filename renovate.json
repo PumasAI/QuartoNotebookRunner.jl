@@ -1,0 +1,17 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["local>PumasAI/renovate-config"],
+  "description": "Dependabot updates GitHub Actions here. Renovate only bumps the Python version pinned for the PythonCall tests.",
+  "enabledManagers": ["custom.regex"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Python version pinned for the PythonCall tests",
+      "managerFilePatterns": ["/^src/QuartoNotebookWorker/test/runtests\\.jl$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+const PYTHON_VERSION = \"(?<currentValue>[^\"]+)\""
+      ],
+      "versioningTemplate": "pep440"
+    }
+  ]
+}
