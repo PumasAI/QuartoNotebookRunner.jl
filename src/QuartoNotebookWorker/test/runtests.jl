@@ -1,5 +1,20 @@
 import TestItemRunner
 
+# Python for the PythonCall tests. `CondaPkg.add` writes to the temporary test
+# environment only, and must run before PythonCall loads. Renovate bumps both.
+# renovate: datasource=conda depName=conda-forge/python
+const PYTHON_VERSION = "3.15.3"
+# Julia < 1.10 can't use the CondaPkg and PythonCall releases that support
+# conda-forge's current Python builds, so it stays on Python 3.12.
+# renovate: datasource=conda depName=conda-forge/python
+const PYTHON_VERSION_JULIA_1_6 = "3.12.16"
+import CondaPkg
+CondaPkg.add(
+    "python";
+    version = "==" * (VERSION < v"1.10" ? PYTHON_VERSION_JULIA_1_6 : PYTHON_VERSION),
+    resolve = false,
+)
+
 # Some test dependencies (e.g., Plots/GR) require newer Julia versions and
 # won't compile on older ones. Tag such tests with :juliaXY (e.g., :julia110)
 # and add the minimum version here. The filter skips tests whose required

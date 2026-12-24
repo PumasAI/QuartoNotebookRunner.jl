@@ -1,0 +1,50 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "local>PumasAI/renovate-config-public"
+  ],
+  "description": "Dependabot updates GitHub Actions here. Renovate only bumps the Python versions pinned for the PythonCall tests.",
+  "enabledManagers": [
+    "custom.regex"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Python versions pinned for the PythonCall tests",
+      "managerFilePatterns": [
+        "/^src/QuartoNotebookWorker/test/runtests\\.jl$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+const (?<depType>PYTHON_VERSION\\w*) = \"(?<currentValue>[^\"]+)\""
+      ],
+      "versioningTemplate": "pep440"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Keep PYTHON_VERSION on the latest Python 3.x.y",
+      "matchDepTypes": [
+        "PYTHON_VERSION"
+      ],
+      "allowedVersions": "<4"
+    },
+    {
+      "description": "Offer PYTHON_VERSION_JULIA_1_6 patch updates separately from minor ones",
+      "matchDepTypes": [
+        "PYTHON_VERSION_JULIA_1_6"
+      ],
+      "separateMinorPatch": true
+    },
+    {
+      "description": "PYTHON_VERSION_JULIA_1_6 takes patch updates only (see runtests.jl)",
+      "matchDepTypes": [
+        "PYTHON_VERSION_JULIA_1_6"
+      ],
+      "matchUpdateTypes": [
+        "major",
+        "minor"
+      ],
+      "enabled": false
+    }
+  ]
+}
