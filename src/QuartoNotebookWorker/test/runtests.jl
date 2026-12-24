@@ -1,15 +1,19 @@
 import TestItemRunner
 
-# Pin the Python that PythonCall (and SymPyPythonCall) get in these tests.
-# `CondaPkg.add` writes to the CondaPkg.toml of the active project, which under
-# `Pkg.test` is a temporary copy of this test environment, so the pin never
-# reaches users of QuartoNotebookWorker. It must run before PythonCall loads.
-# Renovate bumps PYTHON_VERSION once conda-forge has a newer release (see
-# `renovate.json`).
+# Python for the PythonCall tests. `CondaPkg.add` writes to the temporary test
+# environment only, and must run before PythonCall loads. Renovate bumps both.
 # renovate: datasource=conda depName=conda-forge/python
 const PYTHON_VERSION = "3.15.3"
+# Julia < 1.10 can't use the CondaPkg and PythonCall releases that support
+# conda-forge's current Python builds, so it stays on Python 3.12.
+# renovate: datasource=conda depName=conda-forge/python
+const PYTHON_VERSION_JULIA_1_6 = "3.12.16"
 import CondaPkg
-CondaPkg.add("python"; version = "==$PYTHON_VERSION", resolve = false)
+CondaPkg.add(
+    "python";
+    version = "==" * (VERSION < v"1.10" ? PYTHON_VERSION_JULIA_1_6 : PYTHON_VERSION),
+    resolve = false,
+)
 
 # Some test dependencies (e.g., Plots/GR) require newer Julia versions and
 # won't compile on older ones. Tag such tests with :juliaXY (e.g., :julia110)
